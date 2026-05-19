@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin CMS — Лабораторын ажил №11</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f4f6fa;
+    --white: #ffffff;
+    --sidebar: #1a1f36;
+    --sidebar-hover: #252d4a;
+    --sidebar-active: #3b4a7a;
+    --accent: #4f6ef7;
+    --accent-light: #eef1fe;
+    --text: #1a1f36;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --danger: #ef4444;
+    --danger-light: #fef2f2;
+    --success: #10b981;
+    --success-light: #ecfdf5;
+    --warning: #f59e0b;
+    --shadow: 0 1px 3px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.06);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.07), 0 2px 4px rgba(0,0,0,0.05);
+    --radius: 10px;
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+  }
+
+  /* ==================== LOGIN PAGE ==================== */
+  #login-page {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #1a1f36 0%, #2d3561 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .login-card {
+    background: var(--white);
+    border-radius: 16px;
+    padding: 2.5rem;
+    width: 100%;
+    max-width: 400px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  }
+
+  .login-logo {
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+
+  .login-logo .icon {
+    width: 56px;
+    height: 56px;
+    background: var(--accent);
+    border-radius: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    margin-bottom: 0.75rem;
+  }
+
+  .login-logo h1 {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .login-logo p {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .form-group {
+    margin-bottom: 1rem;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--muted);
+    margin-bottom: 5px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%;
+    padding: 0.65rem 0.9rem;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-family: inherit;
+    color: var(--text);
+    background: var(--white);
+    transition: border-color 0.2s;
+    outline: none;
+  }
+
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(79,110,247,0.12);
+  }
+
+  .form-group textarea { resize: vertical; min-height: 90px; }
+
+  .login-error {
+    background: var(--danger-light);
+    color: var(--danger);
+    border: 1px solid #fca5a5;
+    border-radius: 8px;
+    padding: 0.6rem 0.9rem;
+    font-size: 0.85rem;
+    margin-bottom: 1rem;
+    display: none;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0.6rem 1.1rem;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+    transition: all 0.18s;
+    text-decoration: none;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: white;
+    width: 100%;
+    justify-content: center;
+    padding: 0.75rem;
+    font-size: 0.95rem;
+  }
+
+  .btn-primary:hover { background: #3a58e8; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(79,110,247,0.35); }
+
+  .btn-secondary {
+    background: var(--bg);
+    color: var(--text);
+    border: 1.5px solid var(--border);
+  }
+
+  .btn-secondary:hover { background: var(--border); }
+
+  .btn-danger {
+    background: var(--danger-light);
+    color: var(--danger);
+    border: 1px solid #fca5a5;
+  }
+
+  .btn-danger:hover { background: #fee2e2; }
+
+  .btn-success {
+    background: var(--success-light);
+    color: var(--success);
+    border: 1px solid #6ee7b7;
+  }
+
+  .btn-success:hover { background: #d1fae5; }
+
+  .btn-sm { padding: 0.35rem 0.75rem; font-size: 0.8rem; border-radius: 6px; }
+
+  /* ==================== ADMIN LAYOUT ==================== */
+  #admin-page { display: none; min-height: 100vh; }
+
+  .admin-layout {
+    display: flex;
+    min-height: 100vh;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 240px;
+    background: var(--sidebar);
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    z-index: 200;
+  }
+
+  .sidebar-header {
+    padding: 1.4rem 1.2rem;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .sidebar-header .logo-icon {
+    width: 34px; height: 34px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; color: white;
+  }
+
+  .sidebar-header .logo-text {
+    color: white;
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+
+  .sidebar-header .logo-sub {
+    color: rgba(255,255,255,0.4);
+    font-size: 0.7rem;
+  }
+
+  .sidebar-nav {
+    flex: 1;
+    padding: 1rem 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .sidebar-section-label {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: rgba(255,255,255,0.3);
+    padding: 0.9rem 0.75rem 0.4rem;
+    font-weight: 600;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 0.6rem 0.85rem;
+    border-radius: 8px;
+    color: rgba(255,255,255,0.6);
+    cursor: pointer;
+    transition: all 0.17s;
+    font-size: 0.875rem;
+    font-weight: 500;
+    user-select: none;
+  }
+
+  .nav-item:hover { background: var(--sidebar-hover); color: rgba(255,255,255,0.9); }
+  .nav-item.active { background: var(--sidebar-active); color: white; }
+
+  .nav-item .nav-icon { font-size: 16px; width: 20px; text-align: center; }
+
+  .sidebar-footer {
+    padding: 1rem 0.75rem;
+    border-top: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .user-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0.6rem 0.75rem;
+    border-radius: 8px;
+    margin-bottom: 0.5rem;
+  }
+
+  .avatar {
+    width: 32px; height: 32px;
+    background: var(--accent);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: white;
+    font-weight: 700;
+    font-size: 0.8rem;
+  }
+
+  .user-name { color: white; font-size: 0.85rem; font-weight: 600; }
+  .user-role { color: rgba(255,255,255,0.4); font-size: 0.7rem; }
+
+  .logout-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0.55rem 0.85rem;
+    border-radius: 8px;
+    color: rgba(255,255,255,0.5);
+    cursor: pointer;
+    transition: all 0.17s;
+    font-size: 0.85rem;
+    font-family: inherit;
+    background: none;
+    border: none;
+    font-weight: 500;
+  }
+
+  .logout-btn:hover { background: rgba(239,68,68,0.15); color: #fca5a5; }
+
+  /* MAIN CONTENT */
+  .main-content {
+    margin-left: 240px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .topbar {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    padding: 0 1.75rem;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: var(--shadow);
+  }
+
+  .topbar-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+  }
+
+  .badge-blue { background: var(--accent-light); color: var(--accent); }
+  .badge-green { background: var(--success-light); color: var(--success); }
+  .badge-red { background: var(--danger-light); color: var(--danger); }
+  .badge-orange { background: #fff7ed; color: #ea580c; }
+
+  .page-content {
+    padding: 1.75rem;
+    flex: 1;
+  }
+
+  /* SECTIONS */
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* STATS CARDS */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .stat-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .stat-icon {
+    width: 42px; height: 42px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .stat-icon.blue { background: var(--accent-light); }
+  .stat-icon.green { background: var(--success-light); }
+  .stat-icon.orange { background: #fff7ed; }
+  .stat-icon.purple { background: #f5f3ff; }
+
+  .stat-value { font-size: 1.6rem; font-weight: 700; line-height: 1; color: var(--text); }
+  .stat-label { font-size: 0.78rem; color: var(--muted); margin-top: 3px; }
+
+  /* CARD */
+  .card {
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    margin-bottom: 1.5rem;
+  }
+
+  .card-header {
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .card-title {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .card-body { padding: 1.25rem; }
+
+  /* TABLE */
+  .table-wrap { overflow-x: auto; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  th {
+    text-align: left;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--muted);
+    font-weight: 600;
+    padding: 0.6rem 0.9rem;
+    border-bottom: 1.5px solid var(--border);
+    background: var(--bg);
+  }
+
+  td {
+    padding: 0.7rem 0.9rem;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.875rem;
+    color: var(--text);
+    vertical-align: middle;
+  }
+
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #fafbff; }
+
+  .actions { display: flex; gap: 6px; }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    z-index: 500;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--white);
+    border-radius: 14px;
+    padding: 1.75rem;
+    width: 100%;
+    max-width: 480px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+    animation: modalIn 0.22s ease;
+  }
+
+  @keyframes modalIn {
+    from { transform: scale(0.95) translateY(-10px); opacity: 0; }
+    to { transform: scale(1) translateY(0); opacity: 1; }
+  }
+
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.2rem;
+  }
+
+  .modal-title { font-size: 1rem; font-weight: 700; }
+
+  .modal-close {
+    width: 28px; height: 28px;
+    border-radius: 6px;
+    border: none;
+    background: var(--bg);
+    color: var(--muted);
+    font-size: 16px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.15s;
+  }
+
+  .modal-close:hover { background: var(--border); }
+
+  .modal-footer {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    margin-top: 1.25rem;
+  }
+
+  /* PREVIEW NAV */
+  .preview-nav {
+    background: #1a1f36;
+    border-radius: var(--radius);
+    padding: 0.6rem 1rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 0.75rem;
+  }
+
+  .preview-nav-item {
+    color: rgba(255,255,255,0.7);
+    font-size: 0.82rem;
+    padding: 4px 10px;
+    border-radius: 5px;
+    transition: background 0.15s;
+  }
+
+  .preview-nav-item:hover { background: rgba(255,255,255,0.12); }
+
+  .preview-label {
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-bottom: 4px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  /* CONFIRM DIALOG */
+  .confirm-dialog {
+    max-width: 360px;
+    text-align: center;
+  }
+
+  .confirm-icon { font-size: 2.5rem; margin-bottom: 0.75rem; }
+  .confirm-text { color: var(--muted); font-size: 0.875rem; margin-top: 0.4rem; }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center;
+    padding: 3rem;
+    color: var(--muted);
+  }
+
+  .empty-state .empty-icon { font-size: 2.5rem; margin-bottom: 0.75rem; }
+  .empty-state p { font-size: 0.875rem; }
+
+  /* WEBSITE PREVIEW SECTION */
+  .website-preview {
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .wp-nav {
+    background: #1a1f36;
+    padding: 0.75rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .wp-logo { color: white; font-weight: 700; font-size: 1rem; }
+
+  .wp-nav-links {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+
+  .wp-nav-link {
+    color: rgba(255,255,255,0.7);
+    padding: 5px 12px;
+    border-radius: 5px;
+    font-size: 0.82rem;
+    cursor: pointer;
+  }
+
+  .wp-nav-link:hover { background: rgba(255,255,255,0.1); color: white; }
+
+  .wp-body {
+    background: #f9fafb;
+    padding: 1.5rem;
+    min-height: 200px;
+  }
+
+  .wp-news-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+
+  .wp-news-card {
+    background: white;
+    border-radius: 8px;
+    padding: 1rem;
+    border: 1px solid var(--border);
+  }
+
+  .wp-news-card h4 { font-size: 0.9rem; font-weight: 600; margin-bottom: 5px; }
+  .wp-news-card p { font-size: 0.78rem; color: var(--muted); }
+  .wp-news-card .wp-tag { font-size: 0.68rem; font-weight: 600; color: var(--accent); text-transform: uppercase; margin-bottom: 4px; }
+
+  .section-heading {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-heading::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 1.5rem;
+    right: 1.5rem;
+    background: var(--text);
+    color: white;
+    padding: 0.75rem 1.1rem;
+    border-radius: 10px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.3s ease;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast.success { background: var(--success); }
+  .toast.danger { background: var(--danger); }
+</style>
+</head>
+<body>
+
+<!-- ==================== LOGIN PAGE ==================== -->
+<div id="login-page">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="icon">⚙️</div>
+      <h1>Admin Panel</h1>
+      <p>Лабораторын ажил №11 — CMS</p>
+    </div>
+    <div class="login-error" id="login-error">❌ Нэвтрэх нэр эсвэл нууц үг буруу байна.</div>
+    <div class="form-group">
+      <label>Нэвтрэх нэр</label>
+      <input type="text" id="username" placeholder="admin" value="admin">
+    </div>
+    <div class="form-group">
+      <label>Нууц үг</label>
+      <input type="password" id="password" placeholder="••••••••" value="admin123">
+    </div>
+    <button class="btn btn-primary" onclick="doLogin()">🔐 Нэвтрэх</button>
+    <p style="text-align:center;margin-top:1rem;color:var(--muted);font-size:0.78rem;">Туршилтын эрх: admin / admin123</p>
+  </div>
+</div>
+
+<!-- ==================== ADMIN PAGE ==================== -->
+<div id="admin-page">
+  <div class="admin-layout">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="logo-icon">⚙️</div>
+        <div>
+          <div class="logo-text">AdminCMS</div>
+          <div class="logo-sub">v1.0 — Лаб №11</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="sidebar-section-label">Үндсэн</div>
+        <div class="nav-item active" onclick="showSection('dashboard', this)">
+          <span class="nav-icon">📊</span> Дашбоард
+        </div>
+
+        <div class="sidebar-section-label">Удирдлага</div>
+        <div class="nav-item" onclick="showSection('menu-manage', this)">
+          <span class="nav-icon">📋</span> Цэс удирдах
+        </div>
+        <div class="nav-item" onclick="showSection('news-manage', this)">
+          <span class="nav-icon">📰</span> Мэдээ удирдах
+        </div>
+
+        <div class="sidebar-section-label">Вэб харагдац</div>
+        <div class="nav-item" onclick="showSection('preview', this)">
+          <span class="nav-icon">🌐</span> Нүүр хуудас
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-info">
+          <div class="avatar">A</div>
+          <div>
+            <div class="user-name">Admin</div>
+            <div class="user-role">Администратор</div>
+          </div>
+        </div>
+        <button class="logout-btn" onclick="doLogout()">
+          🚪 Гарах
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-content">
+      <div class="topbar">
+        <span class="topbar-title" id="topbar-title">📊 Дашбоард</span>
+        <div class="topbar-right">
+          <span class="badge badge-green">● Онлайн</span>
+          <span style="color:var(--muted);font-size:0.8rem;" id="current-time"></span>
+        </div>
+      </div>
+
+      <div class="page-content">
+
+        <!-- DASHBOARD SECTION -->
+        <div class="section active" id="section-dashboard">
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-icon blue">📋</div>
+              <div>
+                <div class="stat-value" id="stat-menus">0</div>
+                <div class="stat-label">Цэсний тоо</div>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon green">📰</div>
+              <div>
+                <div class="stat-value" id="stat-news">0</div>
+                <div class="stat-label">Мэдээний тоо</div>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon orange">🗂️</div>
+              <div>
+                <div class="stat-value" id="stat-projects">0</div>
+                <div class="stat-label">Төслийн тоо</div>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon purple">👤</div>
+              <div>
+                <div class="stat-value">1</div>
+                <div class="stat-label">Хэрэглэгч</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">🕐 Сүүлийн үйлдлүүд</span>
+            </div>
+            <div class="card-body">
+              <div id="activity-log" style="display:flex;flex-direction:column;gap:8px;">
+                <div style="color:var(--muted);font-size:0.875rem;text-align:center;padding:1rem;">Одоохондоо үйлдэл байхгүй байна.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MENU MANAGE SECTION -->
+        <div class="section" id="section-menu-manage">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">📋 Цэс удирдах</span>
+              <button class="btn btn-primary btn-sm" onclick="openMenuModal()">+ Цэс нэмэх</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Цэсний нэр</th>
+                    <th>Холбоос (URL)</th>
+                    <th>Эрэмбэ</th>
+                    <th>Төлөв</th>
+                    <th>Үйлдэл</th>
+                  </tr>
+                </thead>
+                <tbody id="menu-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">🔍 Нүүр хуудсанд харагдах цэс</span>
+            </div>
+            <div class="card-body">
+              <div class="preview-label">Вэбийн навигаци (шууд харагдац)</div>
+              <div class="preview-nav" id="live-menu-preview">
+                <span style="color:rgba(255,255,255,0.4);font-size:0.8rem;">Цэс байхгүй байна</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- NEWS MANAGE SECTION -->
+        <div class="section" id="section-news-manage">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">📰 Мэдээ удирдах</span>
+              <button class="btn btn-primary btn-sm" onclick="openNewsModal()">+ Мэдээ нэмэх</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Гарчиг</th>
+                    <th>Төрөл</th>
+                    <th>Огноо</th>
+                    <th>Төлөв</th>
+                    <th>Үйлдэл</th>
+                  </tr>
+                </thead>
+                <tbody id="news-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- PREVIEW SECTION -->
+        <div class="section" id="section-preview">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">🌐 Нүүр хуудасны харагдац</span>
+              <span class="badge badge-blue">Шууд харагдац</span>
+            </div>
+            <div class="card-body" style="padding:0;">
+              <div class="website-preview">
+                <div class="wp-nav">
+                  <span class="wp-logo">🌟 MyWebsite</span>
+                  <div class="wp-nav-links" id="preview-nav-links">
+                    <span class="wp-nav-link" style="color:rgba(255,255,255,0.4);font-size:0.8rem;">Цэс байхгүй</span>
+                  </div>
+                </div>
+                <div class="wp-body">
+                  <div style="font-size:1.2rem;font-weight:700;margin-bottom:4px;color:#1a1f36;">Тавтай морилно уу!</div>
+                  <div style="color:var(--muted);font-size:0.85rem;margin-bottom:1.25rem;">Энэ бол таны вэбсайтын нүүр хуудас</div>
+
+                  <div style="font-size:0.85rem;font-weight:700;color:#1a1f36;margin-bottom:0.75rem;">📰 Мэдээ & Төслүүд</div>
+                  <div class="wp-news-grid" id="preview-news-grid">
+                    <div style="color:var(--muted);font-size:0.85rem;">Мэдээ байхгүй байна</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MENU MODAL -->
+<div class="modal-overlay" id="menu-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="menu-modal-title">Цэс нэмэх</span>
+      <button class="modal-close" onclick="closeModal('menu-modal')">✕</button>
+    </div>
+    <div class="form-group">
+      <label>Цэсний нэр *</label>
+      <input type="text" id="menu-name" placeholder="Жишээ: Нүүр хуудас">
+    </div>
+    <div class="form-group">
+      <label>Холбоос (URL) *</label>
+      <input type="text" id="menu-url" placeholder="Жишээ: #home">
+    </div>
+    <div class="form-group">
+      <label>Эрэмбэ</label>
+      <input type="number" id="menu-order" placeholder="1" value="1" min="1">
+    </div>
+    <div class="form-group">
+      <label>Төлөв</label>
+      <select id="menu-status">
+        <option value="active">✅ Идэвхтэй</option>
+        <option value="inactive">❌ Идэвхгүй</option>
+      </select>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('menu-modal')">Цуцлах</button>
+      <button class="btn btn-primary" onclick="saveMenu()">💾 Хадгалах</button>
+    </div>
+  </div>
+</div>
+
+<!-- NEWS MODAL -->
+<div class="modal-overlay" id="news-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="news-modal-title">Мэдээ нэмэх</span>
+      <button class="modal-close" onclick="closeModal('news-modal')">✕</button>
+    </div>
+    <div class="form-group">
+      <label>Гарчиг *</label>
+      <input type="text" id="news-title" placeholder="Мэдээний гарчиг оруулна уу">
+    </div>
+    <div class="form-group">
+      <label>Төрөл</label>
+      <select id="news-type">
+        <option value="Мэдээ">📰 Мэдээ</option>
+        <option value="Төсөл">🗂️ Төсөл</option>
+        <option value="Зарлал">📢 Зарлал</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Агуулга</label>
+      <textarea id="news-content" placeholder="Мэдээний агуулга..."></textarea>
+    </div>
+    <div class="form-group">
+      <label>Төлөв</label>
+      <select id="news-status">
+        <option value="published">✅ Нийтлэгдсэн</option>
+        <option value="draft">📝 Ноорог</option>
+      </select>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('news-modal')">Цуцлах</button>
+      <button class="btn btn-primary" onclick="saveNews()">💾 Хадгалах</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM MODAL -->
+<div class="modal-overlay" id="confirm-modal">
+  <div class="modal confirm-dialog">
+    <div class="confirm-icon">🗑️</div>
+    <div class="modal-title">Устгах уу?</div>
+    <div class="confirm-text" id="confirm-text">Энэ үйлдлийг буцааж болохгүй.</div>
+    <div class="modal-footer" style="justify-content:center;margin-top:1.5rem;">
+      <button class="btn btn-secondary" onclick="closeModal('confirm-modal')">Цуцлах</button>
+      <button class="btn btn-danger" id="confirm-ok-btn">🗑️ Устгах</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+  // ============ DATA STORE ============
+  let menus = [
+    { id: 1, name: 'Нүүр хуудас', url: '#home', order: 1, status: 'active' },
+    { id: 2, name: 'Тухай', url: '#about', order: 2, status: 'active' },
+    { id: 3, name: 'Холбоо барих', url: '#contact', order: 3, status: 'active' },
+  ];
+
+  let newsItems = [
+    { id: 1, title: 'Вэбсайт ашиглалтад орлоо', type: 'Зарлал', content: 'Манай шинэ вэбсайт ашиглалтад орлоо!', status: 'published', date: '2025-01-15' },
+    { id: 2, title: 'Лабораторын ажил №11', type: 'Төсөл', content: 'CMS системийг бүтээлээ.', status: 'published', date: '2025-01-20' },
+    {
+      id: 3,
+      title: 'Design and Implementation of an Online Chess Game',
+      type: 'Төсөл',
+      content: 'Author: Abdul Noor Khan | IKH ZASAG International University — School of Information Technology, Software Engineering.\n\nThis project focuses on designing and developing an enhanced online chess game using a client-server architecture. The system implements real-time multiplayer gameplay, move validation based on FIDE chess rules, an interactive chat feature, user authentication, and performance optimization.\n\nKey Features:\n• Real-time multiplayer via client-server model\n• Full move validation (castling, en passant, pawn promotion)\n• Check, checkmate & stalemate detection\n• Real-time in-game chat functionality\n• Game history tracking in algebraic notation\n• Configurable chess clocks (Blitz, Rapid, Classical)\n• Legal move highlighting\n• Anti-cheating server-side validation\n\nTechnologies: Python (Pygame), JavaScript (Socket.io), client-server architecture, database integration for game state persistence.\n\nThe research covers literature review, requirements analysis, system design, software development, performance optimization, and user evaluation. The game aims to provide a seamless, secure, and enjoyable online chess experience fostering a thriving chess community.',
+      status: 'published',
+      date: '2025-01-21',
+      author: 'Abdul Noor Khan',
+      university: 'IKH ZASAG International University',
+      department: 'School of Information Technology — Software Engineering'
+    },
+  ];
+
+  let nextMenuId = 4;
+  let nextNewsId = 4;
+  let editingMenuId = null;
+  let editingNewsId = null;
+  let activityLog = [];
+
+  // ============ AUTH ============
+  function doLogin() {
+    const u = document.getElementById('username').value.trim();
+    const p = document.getElementById('password').value;
+    if (u === 'admin' && p === 'admin123') {
+      document.getElementById('login-page').style.display = 'none';
+      document.getElementById('admin-page').style.display = 'block';
+      updateStats();
+      renderMenuTable();
+      renderNewsTable();
+      renderPreviews();
+    } else {
+      document.getElementById('login-error').style.display = 'block';
+    }
+  }
+
+  document.getElementById('password').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+
+  function doLogout() {
+    if (confirm('Системээс гарах уу?')) {
+      document.getElementById('admin-page').style.display = 'none';
+      document.getElementById('login-page').style.display = 'flex';
+      document.getElementById('login-error').style.display = 'none';
+    }
+  }
+
+  // ============ NAVIGATION ============
+  function showSection(id, el) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('section-' + id).classList.add('active');
+    el.classList.add('active');
+    const titles = {
+      'dashboard': '📊 Дашбоард',
+      'menu-manage': '📋 Цэс удирдах',
+      'news-manage': '📰 Мэдээ удирдах',
+      'preview': '🌐 Нүүр хуудас'
+    };
+    document.getElementById('topbar-title').textContent = titles[id] || id;
+    if (id === 'preview') renderPreviews();
+    if (id === 'dashboard') updateStats();
+  }
+
+  // ============ STATS ============
+  function updateStats() {
+    document.getElementById('stat-menus').textContent = menus.filter(m => m.status === 'active').length;
+    document.getElementById('stat-news').textContent = newsItems.filter(n => n.type === 'Мэдээ' || n.type === 'Зарлал').length;
+    document.getElementById('stat-projects').textContent = newsItems.filter(n => n.type === 'Төсөл').length;
+    renderActivityLog();
+  }
+
+  function addActivity(msg) {
+    const now = new Date();
+    activityLog.unshift({ msg, time: now.toLocaleTimeString('mn-MN') });
+    if (activityLog.length > 10) activityLog.pop();
+  }
+
+  function renderActivityLog() {
+    const el = document.getElementById('activity-log');
+    if (activityLog.length === 0) {
+      el.innerHTML = '<div style="color:var(--muted);font-size:0.875rem;text-align:center;padding:1rem;">Одоохондоо үйлдэл байхгүй байна.</div>';
+      return;
+    }
+    el.innerHTML = activityLog.map(a => `
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:0.5rem 0.75rem;background:var(--bg);border-radius:7px;font-size:0.82rem;">
+        <span>${a.msg}</span>
+        <span style="color:var(--muted);font-size:0.75rem;white-space:nowrap;margin-left:1rem;">${a.time}</span>
+      </div>
+    `).join('');
+  }
+
+  // ============ MENU CRUD ============
+  function openMenuModal(id = null) {
+    editingMenuId = id;
+    document.getElementById('menu-modal-title').textContent = id ? '✏️ Цэс засах' : '➕ Цэс нэмэх';
+    if (id) {
+      const m = menus.find(x => x.id === id);
+      document.getElementById('menu-name').value = m.name;
+      document.getElementById('menu-url').value = m.url;
+      document.getElementById('menu-order').value = m.order;
+      document.getElementById('menu-status').value = m.status;
+    } else {
+      document.getElementById('menu-name').value = '';
+      document.getElementById('menu-url').value = '';
+      document.getElementById('menu-order').value = menus.length + 1;
+      document.getElementById('menu-status').value = 'active';
+    }
+    document.getElementById('menu-modal').classList.add('open');
+  }
+
+  function saveMenu() {
+    const name = document.getElementById('menu-name').value.trim();
+    const url = document.getElementById('menu-url').value.trim();
+    const order = parseInt(document.getElementById('menu-order').value) || 1;
+    const status = document.getElementById('menu-status').value;
+    if (!name || !url) { showToast('❌ Нэр болон холбоосыг бөглөнө үү!', 'danger'); return; }
+
+    if (editingMenuId) {
+      const idx = menus.findIndex(m => m.id === editingMenuId);
+      menus[idx] = { ...menus[idx], name, url, order, status };
+      addActivity(`✏️ "${name}" цэсийг засварлав`);
+      showToast('✅ Цэс амжилттай засагдлаа!', 'success');
+    } else {
+      menus.push({ id: nextMenuId++, name, url, order, status });
+      addActivity(`➕ "${name}" цэс нэмэгдлээ`);
+      showToast('✅ Цэс амжилттай нэмэгдлээ!', 'success');
+    }
+    closeModal('menu-modal');
+    renderMenuTable();
+    renderPreviews();
+    updateStats();
+  }
+
+  function deleteMenu(id) {
+    const m = menus.find(x => x.id === id);
+    showConfirm(`"${m.name}" цэсийг устгах уу?`, () => {
+      menus = menus.filter(x => x.id !== id);
+      addActivity(`🗑️ "${m.name}" цэс устгагдлаа`);
+      showToast('🗑️ Цэс устгагдлаа', 'danger');
+      renderMenuTable();
+      renderPreviews();
+      updateStats();
+    });
+  }
+
+  function renderMenuTable() {
+    const tbody = document.getElementById('menu-table-body');
+    if (menus.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="6"><div class="empty-state"><div class="empty-icon">📋</div><p>Цэс байхгүй байна. Шинэ цэс нэмнэ үү.</p></div></td></tr>';
+      return;
+    }
+    const sorted = [...menus].sort((a, b) => a.order - b.order);
+    tbody.innerHTML = sorted.map((m, i) => `
+      <tr>
+        <td><span style="color:var(--muted)">${i + 1}</span></td>
+        <td><strong>${m.name}</strong></td>
+        <td><code style="background:var(--bg);padding:2px 6px;border-radius:4px;font-size:0.8rem;">${m.url}</code></td>
+        <td>${m.order}</td>
+        <td><span class="badge ${m.status === 'active' ? 'badge-green' : 'badge-red'}">${m.status === 'active' ? '✅ Идэвхтэй' : '❌ Идэвхгүй'}</span></td>
+        <td>
+          <div class="actions">
+            <button class="btn btn-secondary btn-sm" onclick="openMenuModal(${m.id})">✏️ Засах</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteMenu(${m.id})">🗑️</button>
+          </div>
+        </td>
+      </tr>
+    `).join('');
+
+    // Update live preview
+    const active = sorted.filter(m => m.status === 'active');
+    const preview = document.getElementById('live-menu-preview');
+    if (active.length === 0) {
+      preview.innerHTML = '<span style="color:rgba(255,255,255,0.4);font-size:0.8rem;">Идэвхтэй цэс байхгүй байна</span>';
+    } else {
+      preview.innerHTML = active.map(m => `<span class="preview-nav-item">${m.name}</span>`).join('');
+    }
+  }
+
+  // ============ NEWS CRUD ============
+  function openNewsModal(id = null) {
+    editingNewsId = id;
+    document.getElementById('news-modal-title').textContent = id ? '✏️ Мэдээ засах' : '➕ Мэдээ нэмэх';
+    if (id) {
+      const n = newsItems.find(x => x.id === id);
+      document.getElementById('news-title').value = n.title;
+      document.getElementById('news-type').value = n.type;
+      document.getElementById('news-content').value = n.content;
+      document.getElementById('news-status').value = n.status;
+    } else {
+      document.getElementById('news-title').value = '';
+      document.getElementById('news-type').value = 'Мэдээ';
+      document.getElementById('news-content').value = '';
+      document.getElementById('news-status').value = 'published';
+    }
+    document.getElementById('news-modal').classList.add('open');
+  }
+
+  function saveNews() {
+    const title = document.getElementById('news-title').value.trim();
+    const type = document.getElementById('news-type').value;
+    const content = document.getElementById('news-content').value.trim();
+    const status = document.getElementById('news-status').value;
+    if (!title) { showToast('❌ Гарчиг оруулна уу!', 'danger'); return; }
+
+    const date = new Date().toISOString().split('T')[0];
+
+    if (editingNewsId) {
+      const idx = newsItems.findIndex(n => n.id === editingNewsId);
+      newsItems[idx] = { ...newsItems[idx], title, type, content, status };
+      addActivity(`✏️ "${title}" мэдээг засварлав`);
+      showToast('✅ Мэдээ амжилттай засагдлаа!', 'success');
+    } else {
+      newsItems.push({ id: nextNewsId++, title, type, content, status, date });
+      addActivity(`➕ "${title}" мэдээ нэмэгдлээ`);
+      showToast('✅ Мэдээ амжилттай нэмэгдлээ!', 'success');
+    }
+    closeModal('news-modal');
+    renderNewsTable();
+    updateStats();
+  }
+
+  function deleteNews(id) {
+    const n = newsItems.find(x => x.id === id);
+    showConfirm(`"${n.title}" мэдээг устгах уу?`, () => {
+      newsItems = newsItems.filter(x => x.id !== id);
+      addActivity(`🗑️ "${n.title}" мэдээ устгагдлаа`);
+      showToast('🗑️ Мэдээ устгагдлаа', 'danger');
+      renderNewsTable();
+      updateStats();
+    });
+  }
+
+  function renderNewsTable() {
+    const tbody = document.getElementById('news-table-body');
+    if (newsItems.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="6"><div class="empty-state"><div class="empty-icon">📰</div><p>Мэдээ байхгүй байна. Шинэ мэдээ нэмнэ үү.</p></div></td></tr>';
+      return;
+    }
+    tbody.innerHTML = newsItems.map((n, i) => `
+      <tr>
+        <td><span style="color:var(--muted)">${i + 1}</span></td>
+        <td>
+          <strong>${n.title}</strong><br>
+          ${n.author ? `<span style="font-size:0.75rem;color:var(--accent);font-weight:500;">👤 ${n.author}</span><br>` : ''}
+          <span style="font-size:0.75rem;color:var(--muted);">${n.content ? n.content.substring(0,60) + '...' : ''}</span>
+        </td>
+        <td><span class="badge ${n.type === 'Мэдээ' ? 'badge-blue' : n.type === 'Төсөл' ? 'badge-orange' : 'badge-green'}">${n.type}</span></td>
+        <td style="color:var(--muted);font-size:0.8rem;">${n.date}</td>
+        <td><span class="badge ${n.status === 'published' ? 'badge-green' : 'badge-red'}">${n.status === 'published' ? '✅ Нийтлэгдсэн' : '📝 Ноорог'}</span></td>
+        <td>
+          <div class="actions">
+            <button class="btn btn-secondary btn-sm" onclick="openNewsModal(${n.id})">✏️ Засах</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteNews(${n.id})">🗑️</button>
+          </div>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  // ============ PREVIEW ============
+  function renderPreviews() {
+    // Nav links
+    const navEl = document.getElementById('preview-nav-links');
+    const activeMenus = menus.filter(m => m.status === 'active').sort((a,b) => a.order - b.order);
+    navEl.innerHTML = activeMenus.length
+      ? activeMenus.map(m => `<span class="wp-nav-link">${m.name}</span>`).join('')
+      : '<span style="color:rgba(255,255,255,0.4);font-size:0.8rem;">Цэс байхгүй</span>';
+
+    // News grid
+    const gridEl = document.getElementById('preview-news-grid');
+    const published = newsItems.filter(n => n.status === 'published');
+    gridEl.innerHTML = published.length
+      ? published.map(n => `
+          <div class="wp-news-card">
+            <div class="wp-tag">${n.type}</div>
+            <h4>${n.title}</h4>
+            ${n.author ? `<p style="font-size:0.72rem;color:var(--accent);margin-bottom:3px;font-weight:500;">👤 ${n.author}</p>` : ''}
+            <p>${n.content ? n.content.substring(0,80) + '...' : 'Агуулга байхгүй'}</p>
+          </div>
+        `).join('')
+      : '<div style="color:var(--muted);font-size:0.85rem;">Нийтлэгдсэн мэдээ байхгүй байна</div>';
+  }
+
+  // ============ MODAL HELPERS ============
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+  }
+
+  let confirmCallback = null;
+
+  function showConfirm(text, callback) {
+    document.getElementById('confirm-text').textContent = text;
+    confirmCallback = callback;
+    document.getElementById('confirm-modal').classList.add('open');
+    document.getElementById('confirm-ok-btn').onclick = () => {
+      closeModal('confirm-modal');
+      if (confirmCallback) confirmCallback();
+    };
+  }
+
+  document.querySelectorAll('.modal-overlay').forEach(el => {
+    el.addEventListener('click', e => { if (e.target === el) el.classList.remove('open'); });
+  });
+
+  // ============ TOAST ============
+  function showToast(msg, type = '') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast ' + type;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
+  // ============ CLOCK ============
+  function updateClock() {
+    document.getElementById('current-time').textContent = new Date().toLocaleString('mn-MN');
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  // ============ INIT ============
+  renderMenuTable();
+  renderNewsTable();
+</script>
+</body>
+</html>
